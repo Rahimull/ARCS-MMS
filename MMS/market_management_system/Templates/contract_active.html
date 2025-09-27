@@ -1,0 +1,212 @@
+
+{% extends 'common/base.html' %}
+{% load static %}
+
+{% block contentTitle %}
+د دوکاندارانو معلوماتو پاڼه
+{% endblock %}
+{% block content %} 
+
+<!--begin::Row-->
+<div class="row g-4">
+    <div class="card mb-4">
+        <div class="card-header" style="direction: rtl;">
+          <h3 class="card-title">د دوکاندارانو جدول </h3>
+      </div>
+        <!-- /.card-header -->
+        <div class=" p-0 table-responsive">
+          <table class="table text-center table-responsive">
+            <thead>
+              <tr>
+                <th><input type="checkbox" class="selectAllShoper" style="width: 20px; height: 20px;"></th>
+                <th style="width: 10px">#</th>
+                <th>نیټه</th>
+                <th> عکس</th>
+                <th>نوم او تخلص</th>
+                <th> حالت</th>
+                <th>کارن نوم</th>
+                <th>ټلفن نمبر</th>
+                <th width="100px">د تذکرې نمبر </th>
+                <th>د تذکرې اسکن</th>
+                <th width="210">اخستل شوې دوکان</th>
+                <th>آډوانس</th>
+                <th>کرایه</th>
+                <th>بقایه</th>
+                <th width="150px">تحویل شوې پیسې</th>
+                
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+                {% for ac in contract_active_list %}
+                <tr class="align-middle">
+                    <td><input type="checkbox" value="{{ac.id}}" class="shoperCheck" name="" id=""></td>
+                    <td>{{ ac.id }}</td>
+                    <td width="120px"> {{ ac.createdAt | date}}</td>
+                    <td>
+                      {% if ac.shoperId.admin.img %}
+                      <img class="rounded-circle" width="100px" src="{{ ac.shoperId.admin.img.url }}" alt="عکس نلرې">
+                      {% else %}
+                      <img class="rounded-circle" width="100px" src="" alt="عکس نلرې">
+                      {% endif %}
+                    </td>
+                    <td>{{ ac.shoperId.admin.first_name }} {{ac.shoperId.admin.last_name}}</td>
+                    <td> {{ ac.status }}</td>
+                    <td> {{ ac.shoperId.admin.username }}</td>
+                    <td>{{ ac.shoperId.admin.phone }}</td>
+                    <td>{{ ac.shoperId.admin.nId }}</td>
+                    <td>
+                      {% if ac.shoperId.n_scan_photo %}
+                      <img class="rounded-circle" width="100px" src="{{ ac.shoperId.n_scan_photo}}" alt="تذکره نلرې">
+                      {% else %}
+                      <img class="rounded-circle" width="100px" src="" alt="عکس نلرې">
+                      {% endif %}
+                    </td>
+                    <td>مارکیټ : &nbsp; {{ac.shopId.market.name}}, &nbsp; دوکان نمبر : &nbsp;{{ ac.shopId.shopNumber }}</td>
+                    <td>{{ ac.advanceMony }}</td>
+                    <td>{{ ac.shopRent }}</td>
+                    <td>{{ ac.shopRest}}</td>
+                    <td>{{ ac.entredPrice}}</td>
+                    
+                    <td>
+                        <!-- Three dots icon -->
+                        <a href="#" class="" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="true">
+                          <i class="bi bi-three-dots-vertical"></i>
+                        </a>
+                        <!-- Dropdown menu with Edit and Delete buttons -->
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                          {% if user.userType == '1' %}
+                          <li>
+                            <a href="#" id="shoerDeleteId" onclick="delete_record('ShopKeeper', {{ac.id}}, 'آیا غواړی چی دهغه دوکاندار حذف شی؟')"  class="text-decoration-none d-flex justify-content-center">
+                              <i class="bi bi-trash"> </i> حذف
+                              
+                            </a>
+                          </li>
+                          {% endif %}
+                          <li>
+                            <a href="#" class="text-decoration-none d-flex justify-content-center">
+                              <i class="bi bi-pencil-square"></i> اصلاح کول
+                            </a>
+                          </li>
+
+                        </ul>
+                    </td>
+                </tr>
+                {% empty %}
+                <li>No shops available.</li>
+                {% endfor %}
+            </tbody>
+          </table>
+         
+        </div>
+        <div class="d-flex m-2 justify-content-start" style="margin: 20px;">
+          <div class="" style="max-width: 200px;">
+            <input type="date" name="date" id="date" class="form-control">
+          </div>
+          <div class="" style="margin: 0 15px 0 15px">
+            <button class="btn btn-primary btnSaveShoperRent">ذخیره</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table bordered" style="text-align:center;">
+              <thead id="msg_head">
+                
+              </thead>
+              <tr id="add_nowId">
+              </tr>
+              <tr id="existedId">
+              </tr>
+            </table>
+          </div>
+        </div>
+        
+        <!-- /.card-body -->
+
+        <div class="card-tools pt-1">
+          <ul class="pagination pagination-sm float-end">
+            {% if provinceObj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ provinceObj.previous_page_number }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+      
+            {% for page in provinceObj.paginator.page_range %}
+            {% if provinceObj.number == page %}
+            <li class="page-item active"><span class="page-link">{{page}}</span></li>
+            {% else %}
+            <li class="page-item"><a class="page-link" href="?page={{page}}">{{page}}</a></li>
+            {% endif %}
+            {% endfor %}
+            
+            {% if provinceObj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ provinceObj.next_page_number }}">»</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ provinceObj.paginator.num_pages }}">Last</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+</div>
+<script src="{% static 'dist/js/delete_record.js' %}"></script>
+
+{% endblock %}
+
+
+{% block customJs %}
+<script>
+  $(document).ready(function(){
+    
+    $('.selectAllShoper').on('click', function(){
+        var selectallShoperValue = $(this).val()
+        if ($(this).is(':checked')){
+            $('.shoperCheck').prop('checked', true)
+        }
+        else{
+            $('.shoperCheck').prop('checked', false)
+        }
+    })
+
+    $('.btnSaveShoperRent').on('click',function(){
+        var contractId = []
+        var date = $('#date').val();
+        console.log(date)
+        console.log(contractId)
+        $('.shoperCheck:checked').each(function(){
+          contractId.push($(this).val())
+        })
+        $.ajax({
+        type: 'POST',
+        url: '{% url "add_contract_rent" %}',
+        data: {
+          contractId:contractId,
+            date:date,
+            'csrfmiddlewaretoken': '{{ csrf_token }}'
+        },
+      })
+      .done(function(response){
+        divMsgHead = '<th>نیټه</th><th>دوکاندارانو آی ډی نمبرونه</th><th>کرایه اضافه کولو نتیجه</th>';
+       
+        if(response.now_added.length > 0)
+        {
+          $('#msg_head').html(divMsgHead);
+          var divData = '<td>'+ response.date +'</td><td>'+ response.now_added +'</td><td class="text-success fw-bold"> دهغه نمبر دوکانداران په دې میاشت کرایه لیست کې اضاف شول </td>';
+          $('#add_nowId').html(divData)
+        }
+        if(response.existed.length > 0)
+        {
+          $('#msg_head').html(divMsgHead);
+          var divData = '<td>'+ response.date +'</td><td>'+ response.existed +'</td><td class="text-danger fw-bold"> دهغه دوکاندارانو په کرایه لیست کې موجود دې </td>'
+          $('#existedId').html(divData)
+        }
+        
+      })
+      .fail(function(response){alert(response)})
+    })
+  })
+  
+</script>
+
+{% endblock %}
+
+

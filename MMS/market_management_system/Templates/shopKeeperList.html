@@ -1,0 +1,50 @@
+{% extends 'common/base.html' %}
+
+{% block contentTitle %}
+د دوکاندارانو لیست 
+{% endblock %}
+{% block content %}
+<style>
+  .card-list{
+      flex-grow: 1; /* Allow cards to grow */
+      flex-basis: 0; /* Allow them to shrink */
+      min-width: 250px; /* Minimum width for each card */
+      max-width: 300px; /* Maximum width for each card */
+      margin: 10px; /* Add some space between cards */
+  }
+  .shop{
+    justify-content: center;
+  }
+
+ 
+</style>
+
+<div class="row g-4">
+  <div class="card card-info card-outline">
+    <div class="card-header"><div class="card-title"> جدول</div></div>
+    <div class="d-flex flex-row flex-wrap shop">
+      {% for sk in shopKeeperList %}
+      <div class="card card-list">
+          <div class="row g-0">
+              <div class="col-md-4">
+                {% if sk.admin.img %}
+                  <img src="{{ sk.admin.img }}" width="auto" class="img-fluid rounded-start" alt="...">
+                {% else %}
+                <img src="" width="auto" class="img-fluid rounded-start" alt="...">
+                {% endif %}
+                </div>
+              <div class="col-md-8">
+                  <div class="card-body text-center">
+                      <h5 class="" style="margin-bottom:-15px;">{{sk.id}} <br> {{sk.admin.first_name}} -- {{sk.admin.last_name}}</h5>
+                      <p class="card-text"><br> دوکان: {{sk.shop.shopName}} <br> تذکره: {{sk.admin.nId}} <br> ټلفن: {{sk.admin.phone}} </p>
+                      <p class="card-text"><small class="text-muted">اډوانس: {{sk.advance}} | بقایه: {{sk.rest}}</small></p>
+                  </div>
+              </div>
+          </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

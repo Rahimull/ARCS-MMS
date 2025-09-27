@@ -1,0 +1,212 @@
+{% extends 'common/base.html' %}
+
+{% block contentTitle %}
+د کرایه اخستلو پاڼه
+{% endblock %}
+{% block content %} 
+<!--begin::Row-->
+<div class="row">
+    <div class="card mb-4">
+      <div class="table-responsive">
+      <div class="card-header d-flex flex-row p-2" style="direction: rtl;">
+        <form>
+          <div class="col-md-6 d-flex flex-row m-1">
+            <div class="input-group p-1">
+              <span class="btn btn-info">شروع</span>
+              <input type="date" name="start" class="form-control">
+            </div>
+            <div class="input-group p-1">
+              <span class="btn btn-info">ختم</span>
+              <input type="date" name="end" class="form-control">
+            </div>
+            <div class="p-1 input-group">
+              <button class="btn btn-primary" type="submit">سرج</button>
+            </div>
+          </div>
+          
+        </form>
+        <div class="col-md-6 float-end m-1">
+          <form>
+            <div class="input-group p-1">
+              <select class="form-select" name="searchSelect" style="max-width: 100px;">
+                <option value="id">ای ډی شمیره</option>
+                <option selected value="shoperInfo">دوکاندار معلومات</option>
+                <option value="shopInfo">دوکان معلومات</option>
+                <option value="advance">اډوانس</option>
+                <option value="rest">بقایه</option>
+              </select>
+              <input type="text" name="q" class="form-control" placeholder="Search...">
+              <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+          </form>
+        </div>
+      </div>
+        <!-- /.card-header -->
+        <div class=" p-0">
+          <table class="table">
+            <thead class="sticky-top">
+              <tr>
+                <th style="width: 10px">#</th>
+                <th>دوکاندار دار معلومات</th>
+                <th>د دوکان معلومات</th>
+                <th>د قرارداد حالت</th>
+                <th>آډوانس</th>
+                <th>د دوکان کرایه</th>
+                <th>ټول بقایه</th>
+                <th>بقایه</th>
+                <th>رسید</th>
+                <th>نیټه</th>
+                <th>اصلاح کیدو وخت</th>
+                <th></th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+                {% for badget in badgetList %}
+                <tr class="align-middle" style="height: 50px;">
+                    <input type="hidden" value="{{badget.id}}" class="id">
+                    <td>{{ badget.id }}</td>
+                    <td class="shoper">{{ badget.shopSelection.shoperId.admin.first_name }}- {{ badget.shopSelection.shoperId.admin.last_name }}</td>
+                    <td class="shop"> دوکان نمبر:{{ badget.shopSelection.shopId.shopNumber }}, منزل: {{badget.shopSelection.shopId.floorNumber}}, مارکیټ: {{badget.shopSelection.shopId.market.name}}</td>
+                    <td>{{ badget.state }}</td>
+                    <td>{{ badget.shopSelection.advanceMony }}</td>
+                    <td>{{ badget.shopSelection.shopRent }}</td>
+                    <td>{{ badget.shopSelection.shoperId.rest }}</td>
+                    {% if 1 < badget.price %}
+                    <td class="rest">
+                      <button class="btn btn-sm btn-danger badgetOpenModalBtn" data-bs-toggle="modal" data-bs-target="#myModal">
+                      <i class="bi bi-plus"></i>
+                        {{badget.price}}
+                      </button>
+                    </td>
+                    {% else %}
+                    <td>0</td>
+                    {% endif %}
+                    <td>{{ badget.entredPrice }} </td>
+                    <td> {{ badget.createdAt }}</td>
+                    <td>{{ badget.updatedAt }}</td>
+                    {% if user.userType == '1' %}
+                    <td><li class="list-inline badgetvinceDelete" value="{{badget.id}}" title="Delete"><i class="bi bi-trash"></i></li></td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <li>No shops available.</li>
+                {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+        <!-- /.card-body -->
+
+        <div class="card-tools pt-1">
+          <ul class="pagination pagination-sm float-end">
+            {% if badgetList.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ badgetList.previous_page_number }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+      
+            {% for page in badgetList.paginator.page_range %}
+            {% if badgetList.number == page %}
+            <li class="page-item active"><span class="page-link">{{page}}</span></li>
+            {% else %}
+            <li class="page-item"><a class="page-link" href="?page={{page}}">{{page}}</a></li>
+            {% endif %}
+            {% endfor %}
+            
+            {% if badgetList.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ badgetList.next_page_number }}">»</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ badgetList.paginator.num_pages }}">Last</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+</div>
+
+
+
+<div class="container mt-5">
+    <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalLabel"></h5>
+                    <p id=""></p>
+                    <input type="hidden" name="" id="titelId">
+                    <input type="hidden" name="" id="rest">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" class="form-control" placeholder="پیسه رسید" id="priceId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بندول</button>
+                    <button type="button" class="btn btn-primary badgetModelSaveBtn" >ذخیره کول</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+{% endblock %}
+
+{% block customJs %}
+<script>
+  
+
+  $(document).ready(function(){
+    //  this section for Open modal and get data and set date to the modal
+    $('.badgetOpenModalBtn').on('click',function(){
+    // get badget ID, REST, RENT, SHOP, SHOPKEEPER
+    // var id = $(this).closest('tr').find('td.id').text()
+      var id = $(this).closest('tr').find('input.id').val()
+      console.log(id)
+      var rest = $(this).text()
+      var rent = $(this).val()
+      var shop = $(this).closest('tr').find('td.shop').text()
+      var shoper = $(this).closest('tr').find('td.shoper').text()
+     
+    // set the badget ID, REST, SHOP SHOPKEERP DATA
+      $('#rest').val(rest)
+      $('#titelId').val(id)
+      $('.modal-title').text('دوکاندار : ' + shoper + ' , د دوکان نمبر: ' + shop + ' - '+'بقایه' + rest)
+    })
+
+    //  this section is when open modal then Enter price and get price, id
+    // and rest and send to server side get the server response
+
+    $('.badgetModelSaveBtn').on('click', function(){
+      var id = $('#titelId').val()
+      var price = $('#priceId').val()
+      var rest = $('#rest').val()
+
+      // check the value of price when price lass than rest then sent to server side
+      if(parseInt(price) <= parseInt(rest)){
+        $.ajax({
+          type:'POST',
+          data: {id:id,price:price},
+          url: '{% url "badgetSave" %}'
+        })
+        .done(function(response){console.log(response);location.reload();})
+        .fail(function(response){console.log(response)})
+      }
+      else{
+        alert("د رسید پیسی بقایه نه زیاد دی")
+      }
+    })
+    
+
+  
+  })
+</script>
+{% endblock %}
+
+
+
+

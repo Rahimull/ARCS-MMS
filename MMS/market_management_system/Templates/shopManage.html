@@ -1,0 +1,179 @@
+{% extends 'common/base.html' %}
+
+{% block contentTitle %}
+{% if shopEdit %} د دوکانونو د اصلاح کولو پاڼه
+{% else %}د دوکانونو ثبت پاڼه {% endif %}
+{% endblock %}
+{% block content %} 
+<div class="row g-4">
+    <div class="card card-info card-outline mb-4">
+      <div class="card-header">
+        {% if shopEdit %}
+        <div class="card-title">د دوکان اصلاح فورمه</div>
+        {% else %}
+        <div class="card-title">د دوکان ثبت فورمه</div>
+        {% endif %}
+      </div>
+      <form method="post" action="{% if shopEdit %}{% url 'shopEdit' shopEdit.id %}{% else %}{% url 'shopManage' %}{% endif %}"  enctype="multipart/form-data" >
+        {% csrf_token %}
+        <div class="card-body">
+          
+          <div class="row g-3">
+            <div class="col-md-4">
+              <select name="marketId" id="marketId" class="form-control">
+                <option value="" disabled selected> مارکیټ انتخاب کړې.</option>
+                {% for market in marketList %}
+                    <option value="{{ market.id }}" {% if market.id == shopEdit.market.id %} selected {% endif %}>{{market.id}}{{market.name}}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <select name="floor_numbers" id="floor_numbers" class="form-control">
+                <option value="" disabled selected>د منزل نمبر انتخاب کړې.</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <input type="text" value="{{shopEdit.shopNumber}}" placeholder="دوکان نمبر ولیکې." name="shopNumber" class="form-control" id="shopNumber" required="">
+              <input type="hidden" value="{{shopEdit.id}}" name="id" >
+            </div>
+          </div> 
+          <div class="pt-2">
+            <button class="btn btn-info col-3" type="submit">{% if shopEdit %}اصلاح کول {% else %}ثبت{% endif %}</button>
+          </div>
+          <div class="col pt-2">
+            {% if messages %}
+            <div class="col-md-6">
+                {% for sms in messages %}
+                {% if sms.tags == 'error' %}
+                <div class="alert alert-sm alert-danger">{{ sms }}</div>
+                {% else %}
+                <div class="alert alert-sm alert-success">{{ sms }}</div>
+                {% endif %}
+
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        </div>
+        
+      </form>
+      
+      
+    </div>
+</div>
+<div class="row">
+  <div class="card mb-4">
+    <div class="card-header d-flex flex-row p-2" style="direction: rtl;">
+      <div class="col-md-6 d-flex flex-row m-1">
+          <h4>د دوکانونو لیست</h4>
+      </div>
+      <div class="col-md-6 float-end m-1">
+        
+        <form>
+            <div class="input-group p-1">
+                <input type="text" name="q" class="form-control search" placeholder="Search...">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+        </form>
+      </div>
+    </div>
+      <!-- /.card-header -->
+      <div class="card-body p-0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 10px">#</th>
+              <th> د دوکان نمبر</th>
+              <th> منزل</th>
+              <th> مارکیټ</th>
+              <th> حالت</th>
+              <th>د جوړیدو نیټه</th>
+              <th>د اصلاح کیدو نیټه</th>
+              <th></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+              {% for shop in shopList %}
+              <tr class="align-middle">
+                  <td>{{ shop.id }}</td>
+                  <td>{{ shop.shopNumber }}</td>
+                  <td>{{ shop.floorNumber }}</td>
+                  <td>{{ shop.market.name  }}</td>
+                  <td> {{ shop.status }}</td>
+                  <td> {{ shop.createdAt }}</td>
+                  <td>{{ shop.updatedAt }}</td>
+                  <td><li class="list-inline" title="Edit"><a class="text-decoration-none" href="{% url 'shopEdit' shop.id %}"><i class="bi bi-pencil-square"></i></a></li></td>
+                  {% if user.userType == '1' %}
+                  <td><li class="list-inline shopDeleteId" value="{{shop.id}}" title="Delete"><a class="text-decoration-none"><i class="bi bi-trash"></i></a></li></td>
+                  {% endif %}
+              </tr>
+              {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <!-- /.card-body -->
+      <div class="card-tools pt-1">
+        <ul class="pagination pagination-sm float-end">
+          {% if shopList.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+          <li class="page-item">
+              <a class="page-link" href="?page={{ shopList.previous_page_number }}" aria-label="Previous">
+                  <span aria-hidden="true">&laquo;</span>
+              </a>
+          </li>
+          {% endif %}
+    
+          {% for page in shopList.paginator.page_range %}
+          {% if shopList.number == page %}
+          <li class="page-item active"><span class="page-link">{{page}}</span></li>
+          {% else %}
+          <li class="page-item"><a class="page-link" href="?page={{page}}">{{page}}</a></li>
+          {% endif %}
+          {% endfor %}
+          
+          {% if shopList.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ shopList.next_page_number }}">»</a></li>
+          <li class="page-item"><a class="page-link" href="?page={{ shopList.paginator.num_pages }}">Last</a></li>
+          {% endif %}
+        </ul>
+    </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block customJs %}
+<script>
+  $(document).ready(function(){
+    // start the load market floors 
+    $("#marketId").change(function(){
+      get_floors_from_market();
+    })
+    // end the load market floors
+
+    function get_floors_from_market(){
+      const marketId =parseInt('{{shopEdit.floorNumber}}');
+      const id = $("#marketId").val();
+      if(id)
+      {
+        $.get('{% url "get_market_for_shop" %}',{id:id}, function(response) {
+          var floor = parseInt(response.data.floorNumbers)
+          var floorData = '<option value="" disabled selected>د منزل نمبر انتخاب کړې.</option>';
+          for(let floorNumber=1; floorNumber<=floor; floorNumber++){
+            var isSelected = floorNumber == marketId ? 'selected' : '';
+           floorData += '<option ' + isSelected +' value="'+ floorNumber +'">' + floorNumber + '</option>' 
+          }
+          console.log(isSelected,marketId)
+          $('#floor_numbers').html(floorData);
+
+        })
+      }
+    }
+
+    get_floors_from_market();
+  })
+</script>
+{% endblock %}
+
+

@@ -1,0 +1,129 @@
+{% extends 'common/base.html' %}
+
+{% block contentTitle %}
+د دکاندارانو پیغامونو پاڼه
+{% endblock %}
+{% block content %} 
+<!--begin::Row-->
+<div class="row">
+    <div class="card mb-4">
+        <div class="card-header" style="direction: rtl;">
+          <h3 class="card-title">د دوکاندارانو پیغامونو لیست</h3>
+          <div class="col-md-4 float-end">
+            <form>
+                <div class="input-group mb-3">
+                    <select class="form-select" style="max-width: 150px;">
+                            <option selected="">All Categories</option>
+                            <option value="1">Category 1</option>
+                            <option value="2">Category 2</option>
+                            <option value="3">Category 3</option>
+                        </select>
+                    <input type="text" class="form-control" placeholder="Search...">
+                    <button class="btn btn-primary" type="submit">Search</button>
+                </div>
+            </form>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body p-0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width: 10px">#</th>
+                <th> پیغامونه</th>
+                <th> ځواب</th>
+                <th>د جوړیدلو نیټه</th>
+                <th>اصلاح کولو نیټه</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+                {% for msg in shooerMessageList %}
+                <tr class="align-middle msgTable">
+                    <td class="shoperId">{{ msg.id }}</td>
+                    <td>{{ msg.message }}</td>
+                    <td>
+                      {% if msg.messageStatus == 0 %}
+                      <span class="btn btn-sm btn-success" id="msgAccept" onclick="shopeMsg(id={{msg.id}},status=1)">تاییدول</span>
+                      <span class="btn btn-sm btn-danger" id="msgReject" onclick="shopeMsg(id={{msg.id}},status=2)">ردول</span>
+                      {% elif msg.messageStatus == 1 %}
+                      <span class="btn btn-sm btn-success">تایید شوې</span>
+                      {% else %}
+                      <span class="btn btn-sm btn-warning">رد شوې</span>
+                      {% endif %}
+                    </td>
+                    <td>{{ msg.createdAt }}</td>
+                    <td>{{ msg.updatedAt }}</td>
+                    
+                    <td><li class="list-inline action_delete" value="{{msg.id}}" title="Delete"><i class="bi bi-trash"></i></li></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <!-- /.card-body -->
+
+        <div class="card-tools pt-1">
+          <ul class="pagination pagination-sm float-end">
+            {% if orgsObj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ orgsObj.previous_page_number }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+      
+            {% for page in orgsObj.paginator.page_range %}
+            {% if orgsObj.number == page %}
+            <li class="page-item active"><span class="page-link">{{page}}</span></li>
+            {% else %}
+            <li class="page-item"><a class="page-link" href="?page={{page}}">{{page}}</a></li>
+            {% endif %}
+            {% endfor %}
+            
+            {% if orgsObj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ orgsObj.next_page_number }}">»</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ orgsObj.paginator.num_pages }}">Last</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+</div>
+
+{% endblock %}
+
+{% block customJs %}
+<script>
+  function shopeMsg(id,status){
+      $.ajax({
+        type:'POST',
+        data:{status:status,id:id},
+        url: '{% url "shoperMsgResponse" %}'
+      })
+      .done(function(response){location.reload()})
+      .fail(function(response){console.log(response)})
+    }
+  $(document).ready(function(){
+    
+
+
+    $('.action_delete').click(function(){
+      const orgsId = $(this).val()
+      console.log(orgsId)
+      if(confirm('آیا غواړی چی دهغه اداره/ وزارت حذف شی؟')){
+        $.ajax({
+          type: 'POST',
+          url: '{% url "shopKeeperLeaveReportDelete" %}',
+          data: {orgsId:orgsId},
+        })
+        .done(function(response){alert("!!!!حذف شو");location.reload()})
+        .fail(function(response){alert(response)})
+      }
+
+    })
+  })
+</script>
+{% endblock %}
+
+

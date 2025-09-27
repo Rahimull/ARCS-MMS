@@ -1,0 +1,153 @@
+{% extends 'common/base.html' %}
+
+{% block contentTitle %}
+{% if marketEdit %} د مارکیټ اصلاح کولو پاڼه
+{% else %}د مارکیټونو ثبت پاڼه {% endif %}
+{% endblock %}
+{% block content %} 
+<div class="row g-4">
+    <div class="card card-info card-outline mb-4">
+      
+      <div class="card-header">
+        {% if marketEdit %}
+        <div class="card-title">د مارکیټ اصلاح کولو فورمه</div>
+        {% else %}
+        <div class="card-title">د مارکیټ ذخیره کولو فورمه</div>
+        {% endif %}
+
+      </div>
+      <form method="post" action="{% if marketEdit %}{% url 'marketEdit' marketEdit.id %}{% else %}{% url 'marketManage' %}{% endif %}"  enctype="multipart/form-data" >
+        {% csrf_token %}
+        <div class="card-body">
+          
+          <div class="row g-3">
+            <div class="col-md-4">
+              <input type="text" value="{{marketEdit.name}}" placeholder="د مارکیټ نوم" name="name" class="form-control" id="" required="">
+              <input type="hidden" value="{{marketEdit.id}}" name="id" >
+            </div>
+            <div class="col-md-4">
+              <input type="text" value="{{marketEdit.shopNumbers}}" placeholder="دوکانون شمیر" name="shopNumbers" class="form-control" >
+            </div>
+            <div class="col-md-4">
+              <input type="text" value="{{marketEdit.floorNumbers}}" placeholder="منزلونه" name="floorNumbers" class="form-control" >
+            </div>
+            <div class="col-md-4">
+              <input type="text" value="{{marketEdit.location}}" placeholder="ادرس" name="location" class="form-control" >
+            </div>
+            <div class="col-md-4">
+              <label for="" class="form-check-label"> حالت: </label>
+              <input type="checkbox" name="status" value="{{marketEdit.status}}" {% if marketEdit.status == True %} checked {% endif %} placeholder="حالت"  class="form-check-input" >
+            </div>
+          </div> 
+          <div class=" pt-2">
+            <button class="btn btn-info" type="submit">{% if marketEdit %}اصلاح کول {% else %}ثبت{% endif %}</button>
+          </div>
+          <div class="col pt-2">
+            {% if messages %}
+            <div class="col-md-6">
+                {% for sms in messages %}
+                {% if sms.tags == 'error' %}
+                <div class="alert alert-sm alert-danger">{{ sms }}</div>
+                {% else %}
+                <div class="alert alert-sm alert-success">{{ sms }}</div>
+                {% endif %}
+
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        </div>
+        
+      </form>
+      
+    </div>
+</div>
+<div class="row">
+  <div class="card mb-4">
+    <div class="card-header d-flex flex-row p-2" style="direction: rtl;">
+      <div class="col-md-6 d-flex flex-row m-1">
+          <h4>د مارکیټونو لیست</h4>
+      </div>
+      <div class="col-md-6 float-end m-1">
+        
+        <form>
+            <div class="input-group p-1">
+                <input type="text" name="q" class="form-control search" placeholder="Search...">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+        </form>
+      </div>
+    </div>
+      <!-- /.card-header -->
+      <div class="card-body p-0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 10px">#</th>
+              <th> نوم</th>
+              <th>د دوکانونو شمیر</th>
+              <th>منزلونه</th>
+              <th> ادرس</th>
+              <th> حالت</th>
+              <th>د جوړیدو نیټه</th>
+              <th>د اصلاح کیدو نیټه</th>
+              <th></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+              {% for market in marketList %}
+              <tr class="align-middle">
+                  <td>{{ market.id }}</td>
+                  <td>{{ market.name }}</td>
+                  <td>{{ market.shopNumbers }}</td>
+                  <td>{{ market.floorNumbers }}</td>
+                  <td>{{ market.location }}</td>
+                  <td> {{ market.status }}</td>
+                  <td> {{ market.createdAt }}</td>
+                  <td>{{ market.updatedAt }}</td>
+                  <td><li class="list-inline" title="Edit"><a class="text-decoration-none" href="{% url 'marketEdit' market.id %}"><i class="bi bi-pencil-square"></i></a></li></td>
+                  {% if user.userType == '1' %}
+                  <td><li class="list-inline marketDeleteId" value="{{market.id}}" title="Delete"><a class="text-decoration-none"><i class="bi bi-trash"></i></a></li></td>
+                  {% endif %}
+              </tr>
+              {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <!-- /.card-body -->
+      <div class="card-tools pt-1">
+        <ul class="pagination pagination-sm float-end">
+          {% if marketList.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+          <li class="page-item">
+              <a class="page-link" href="?page={{ marketList.previous_page_number }}" aria-label="Previous">
+                  <span aria-hidden="true">&laquo;</span>
+              </a>
+          </li>
+          {% endif %}
+    
+          {% for page in marketList.paginator.page_range %}
+          {% if marketList.number == page %}
+          <li class="page-item active"><span class="page-link">{{page}}</span></li>
+          {% else %}
+          <li class="page-item"><a class="page-link" href="?page={{page}}">{{page}}</a></li>
+          {% endif %}
+          {% endfor %}
+          
+          {% if marketList.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ marketList.next_page_number }}">»</a></li>
+          <li class="page-item"><a class="page-link" href="?page={{ marketList.paginator.num_pages }}">Last</a></li>
+          {% endif %}
+        </ul>
+    </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block customJs %}
+
+{% endblock %}
+
+

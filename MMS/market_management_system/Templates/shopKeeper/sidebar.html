@@ -1,0 +1,41 @@
+{% load static %}
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark" dir="rtl">
+    <!--begin::Sidebar Brand-->
+    <div class="sidebar-brand">
+      <!--begin::Brand Link-->
+      <a href="{% url 'home' %}" class="brand-link">
+        <!--begin::Brand Image-->
+        <img src="{{ user.img.url }}" alt="User Logo" class="brand-image opacity-75 shadow br-5" width="50px"  style="border-radius: 50%;"/>
+        <!--end::Brand Image-->
+        <!--begin::Brand Text-->
+        <span class="brand-text fw-light">{{user.username}}</span>
+        <!--end::Brand Text-->
+      </a>
+      <!--end::Brand Link-->
+    </div>
+    <!--end::Sidebar Brand-->
+    <!--begin::Sidebar Wrapper-->
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <!--begin::Sidebar Menu-->
+        <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu" data-accordion="false">
+          {% url 'shopKeeperHome' as shopKeeperHome %}
+          <li class="nav-item">
+            <a href="{% url 'shopKeeperHome' %}" class="nav-link {% if request.path == shopKeeperHome %} active {% endif %}">
+                <h4><i class="nav-icon bi bi-speedometer"></i></h4>
+              <p>
+                داشبورد
+              </p>
+            </a>
+          </li>
+          {% url 'shoperMessage' as shoperMessage %}
+          <li class="nav-item">
+            <a href="{% url 'shoperMessage' %}" class="nav-link">
+              <h4><i class="nav-icon bi bi-speedometer"></i></h4>
+              <p>مدیر تا پیغام</p>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+</aside>

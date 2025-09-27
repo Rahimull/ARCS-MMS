@@ -1,0 +1,99 @@
+{% extends 'common/base.html' %}
+
+{% block contentTitle %}
+په کرایه ورکړل شوې دوکانونو پاڼه
+{% endblock %}
+{% block content %} 
+<div class="row">
+  <div class="card mb-4">
+    <div class="card-header d-flex flex-row p-2" style="direction: rtl;">
+      <div class="col-md-6 d-flex flex-row m-1">
+          <h4>د په کرایه ورکړل شوې دوکانونو لیست</h4>
+      </div>
+      <div class="col-md-6 float-end m-1">
+        
+        <form>
+            <div class="input-group p-1">
+                <input type="text" name="q" class="form-control search" placeholder="Search...">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+        </form>
+      </div>
+    </div>
+      <!-- /.card-header -->
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width: 10px">#</th>
+            <th>عکس</th>
+            <th> مکمل نوم</th>
+            <th>د تذکرې نمبر</th>
+            <th colspan="2">دوکان معلومات</th>
+            <th> کرایه</th>
+            <th> اډوانس</th>
+            <th>ټول بقایه</th>
+            <th>د قرارداد نیټه</th>
+            <th>دوکان بیرته اخستل</th>
+          </tr>
+        </thead>
+        <tbody>
+            {% for ssl in shopSelectionList %}
+            <tr class="align-middle">
+                <td>{{ ssl.id }}</td>
+                <td>
+                  {% if ssl.shoperId.admin.img %}
+                  <img class="ruonded-circle" src="{{ ssl.shoperId.admin.img.url }}" width="50px" height="50px" alt="">
+                  {% else %}
+                  <img class="ruonded-circle" src="" width="50px" height="50px" alt="No Image">
+                  {% endif %}
+                </td>
+                <td>{{ ssl.shoperId.admin.first_name }} &nbsp; {{ ssl.shoperId.admin.last_name }}</td>
+                <td>{{ ssl.shoperId.admin.nId }}</td>
+                <td colspan="2">مارکیټ : &nbsp;{{ ssl.shopId.market.name }},&nbsp; منزل نمبر : &nbsp;  {{ ssl.shopId.floorNumber }},&nbsp; دوکان نمبر : &nbsp;  {{ ssl.shopId.shopNumber }} </td>
+                <td>{{ ssl.shopRent }}</td>
+                <td> {{ ssl.advanceMony }}</td>
+                <td> {{ ssl.shopRest }}</td>
+                <td> {{ ssl.createdAt }}</td>
+                <td>
+                  {% if ssl.status == True %}
+                  <li class="list-inline" title="Edit"><a class="text-decoration-none btn btn-sm btn-danger" href="{% url 'shopOutSelection' ssl.id%}">قرارداد لغوا کول</a></li>
+                  {% else %}
+                  <li class="list-inline" title="Edit"><a class="text-decoration-none btn btn-sm btn-warning" href="">قرارداد لغوا شوې</a></li>
+                  {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+      </table>
+    </div>
+      <!-- /.card-body -->
+      <div class="card-tools pt-1">
+        <ul class="pagination pagination-sm float-end">
+          {% if sslList.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+          <li class="page-item">
+              <a class="page-link" href="?page={{ marketList.previous_page_number }}" aria-label="Previous">
+                  <span aria-hidden="true">&laquo;</span>
+              </a>
+          </li>
+          {% endif %}
+    
+          {% for page in marketList.paginator.page_range %}
+          {% if marketList.number == page %}
+          <li class="page-item active"><span class="page-link">{{page}}</span></li>
+          {% else %}
+          <li class="page-item"><a class="page-link" href="?page={{page}}">{{page}}</a></li>
+          {% endif %}
+          {% endfor %}
+          
+          {% if marketList.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ marketList.next_page_number }}">»</a></li>
+          <li class="page-item"><a class="page-link" href="?page={{ marketList.paginator.num_pages }}">Last</a></li>
+          {% endif %}
+        </ul>
+    </div>
+    </div>
+</div>
+
+{% endblock %}

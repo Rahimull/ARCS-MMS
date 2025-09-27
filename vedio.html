@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Photo Capture</title>
+    <style>
+        #video {
+            width: 640px;
+            height: 480px;
+            border: 1px solid black;
+        }
+    </style>
+</head>
+<body>
+    <h1>Live Photo Capture</h1>
+    <img id="video" src="{% url 'live_photo' %}" />
+</body>
+</html>

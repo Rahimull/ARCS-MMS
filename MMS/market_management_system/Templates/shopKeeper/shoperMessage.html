@@ -1,0 +1,141 @@
+{% extends 'shopKeeper/shoperBase.html' %}
+
+{% block contentTitle %}
+{% if messageEdit %} د پیغام پریښودل د اصلاح کولو پاڼه
+{% else %}د مدیر تا پیغام پریښودلو پاڼه {% endif %}
+{% endblock %}
+{% block content %} 
+<div class="row g-4">
+    <div class="card card-info card-outline mb-4">
+      <div class="card-header"><div class="card-title">د پیغام پریښودلو فورم </div></div>
+      <form method="post" action="{% if messageEdit %}{% url 'shoperMessageEdit' messageEdit.id %}{% else %}{% url 'shoperMessage' %}{% endif %}"  enctype="multipart/form-data" >
+        {% csrf_token %}
+        <div class="card-body">
+          
+          <div class="g-3 d-flex">
+              <textarea name="msg" value="{{messageEdit.message}}" rows="8" class="form-control" id=""></textarea>
+              <input type="hidden" value="{{messageEdit.id}}" name="id" >
+          </div> 
+          <div class="col-3 pt-2">
+            <button class="btn btn-info" type="submit">{% if messageEdit %}اپدیت کول {% else %}ثبت{% endif %}</button>
+          </div>
+          <div class="col pt-2">
+            {% if messages %}
+            <div class="col-md-6">
+                {% for sms in messages %}
+                {% if sms.tags == 'error' %}
+                <div class="alert alert-sm alert-danger">{{ sms }}</div>
+                {% else %}
+                <div class="alert alert-sm alert-success">{{ sms }}</div>
+                {% endif %}
+
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        </div>
+        
+      </form>
+      
+    </div>
+</div>
+<div class="row">
+  <div class="card mb-4">
+      
+
+      <div class="card-header" style="direction: rtl;">
+        <h3 class="card-title">د پیغامونو لیست </h3>
+      </div>
+      <!-- /.card-header -->
+      <div class="card-body p-0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 10px">#</th>
+              <th> پیغام</th>
+              <th class="text-center">ځواب</th>
+              <th> دوکاندار نوم او تخلص</th>
+              <th>د جوړیدو نیټه</th>
+              <th>د اصلاح کولو نیټه</th>
+              <th></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+              {% for msg in shoperMessage %}
+              <tr class="align-middle">
+                  <td>{{ msg.id }}</td>
+                  <td>{{ msg.message }}</td>
+                  <td class="text-center">
+                    {% if msg.messageStatus == 0 %} 
+                    <span class="btn btn-info">د انتظار په حالت کې دې....</span>
+                    {% elif msg.messageStatus == 1 %} 
+                    <span class="btn btn-success">پیغام تایید شو</span>
+                    {% else %} 
+                    <span class="btn btn-danger">پیغام رد شو</span>
+                    {% endif %}
+                  </td>
+                  <td> {{ msg.userId.first_name }} {{ msg.userId.last_name }}</td>
+                  <td> {{ msg.createdAt }}</td>
+                  <td>{{ msg.updatedAt }}</td>
+                  <td><li class="list-inline" title="Edit"><a class="text-decoration-none" href="{% url 'shoperMessageEdit' msg.id %}"><i class="bi bi-pencil-square"></i></a></li></td>
+                  <td><li class="list-inline msgDeleteId" value="{{msg.id}}" title="Delete"><a class="text-decoration-none"><i class="bi bi-trash"></i></a></li></td>
+              </tr>
+              {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <!-- /.card-body -->
+      <div class="card-tools pt-1">
+        <ul class="pagination pagination-sm float-end">
+          {% if marketList.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+          <li class="page-item">
+              <a class="page-link" href="?page={{ marketList.previous_page_number }}" aria-label="Previous">
+                  <span aria-hidden="true">&laquo;</span>
+              </a>
+          </li>
+          {% endif %}
+    
+          {% for page in marketList.paginator.page_range %}
+          {% if marketList.number == page %}
+          <li class="page-item active"><span class="page-link">{{page}}</span></li>
+          {% else %}
+          <li class="page-item"><a class="page-link" href="?page={{page}}">{{page}}</a></li>
+          {% endif %}
+          {% endfor %}
+          
+          {% if marketList.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ marketList.next_page_number }}">»</a></li>
+          <li class="page-item"><a class="page-link" href="?page={{ marketList.paginator.num_pages }}">Last</a></li>
+          {% endif %}
+        </ul>
+    </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block customJs %}
+<script>
+  $(document).ready(function(){
+    $('.marketDeleteId').click(function() {
+      var marketId = $(this).val()
+      if(marketId){
+        if(confirm('ایا غواړی چې مارکیټ حذف شې')){
+          $.ajax({
+          url: "{% url 'marketDelete' %}",
+          data: {marketId:marketId},
+          type: 'POST'
+        })
+        .done(function(response){location.reload()})
+        .fail(function(response){console.log(response)})
+        }
+      }
+    })
+    
+  })
+</script>
+{% endblock %}
+
+

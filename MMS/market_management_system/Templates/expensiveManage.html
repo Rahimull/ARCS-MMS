@@ -1,0 +1,156 @@
+ {% extends 'common/base.html' %}
+
+{% block contentTitle %}
+{% if expensiveEditObj %} د مراجعه کیدونکې څانګې د اصلاح کولو پاڼه {% else %}د مراجعه کیدونکو څانګو د اضافه کولو پاڼه{% endif %}
+{% endblock %}
+{% block content %} 
+<!--begin::Row-->
+<div class="row g-4">
+    <div class="card card-info card-outline mb-4">
+      <!--begin::Header-->
+      <div class="card-header"><div class="card-title">فورمه   </div></div>
+
+      <!--begin::Form-->
+      <form method="post" action="{% if expensiveEditObj %} {% url 'expensiveEdit' expensiveEditObj.id %} {% else %} {% url 'expensiveManage' %} {% endif %} ">
+        {% csrf_token %}
+        <!--begin::Body-->
+        <div class="card-body">
+          <!--begin::Row-->
+            <div class="row g-3">
+                <div class="col-md-4">
+                  <label for="" class="form-label">د مصارف نوع</label>
+                  <input type="text" name="expensiveType" value="{{ expensiveEditObj.expensiveType }}" class="form-control" id="depName" required="">
+                </div>
+                <div class="col-md-4">
+                  <label for="" class="form-label">د مصارف مقدار</label>
+                  <input type="text" name="amount" value="{{ expensiveEditObj.amount }}" class="form-control" id="depName" required="">
+                </div>
+                <div class="col-md-4">
+                  <label for="" class="form-label">د پیسی</label>
+                  <input type="text" name="cost" value="{{ expensiveEditObj.cost }}" class="form-control" id="depName" required="">
+                </div>
+                <div class="col-md-4">
+                  <label for="" class="form-label">د مصارف جزیات</label>
+                  <textarea type="text" rows="5" name="description" value="{{ expensiveEditObj.description }}" class="form-control" id="depName" required="">
+                  </textarea>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-2 pt-2">
+                    <button class="btn btn-info" type="submit">{% if expensiveEditObj %}اصلاح کول {% else %}ثبت{% endif %}</button>
+                </div>
+                <div class="col pt-2">
+                    {% if messages %}
+                    <div class="col-md-6">
+                        {% for sms in messages %}
+                        {% if sms.tags == 'error' %}
+                        <div class="alert alert-sm alert-danger">{{ sms }}</div>
+                        {% else %}
+                        <div class="alert alert-sm alert-success">{{ sms }}</div>
+                        {% endif %}
+
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>  
+        </div>
+      </form>
+    </div>
+    <!--end::Form Validation-->
+</div>
+<div class="row">
+    <div class="card mb-4">
+        
+
+        <div class="card-header" style="direction: rtl;">
+          <h3 class="card-title">د مراجعه کیدونکو څانګو لیست </h3>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body p-0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width: 10px">#</th>
+                <th> د مصارف نوع</th>
+                <th> د مصارف مقدار</th>
+                <th> د مصارف پیسی</th>
+                <th> د مصارف جزیات</th>
+                <th>د جوړیدو نیټه</th>
+                <th>د اصلاح کولو نیټه</th>
+                <th></th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+                {% for exp in expensiveList %}
+                <tr class="align-middle">
+                    <td>{{ exp.id }}</td>
+                    <td>{{ exp.expensiveType }}</td>
+                    <td>{{ exp.amount }}</td>
+                    <td>{{ exp.cost }}</td>
+                    <td>{{ exp.description }}</td>
+                    <td> {{ exp.createdAt }}</td>
+                    <td>{{ exp.updatedAt }}</td>
+                    <td><li class="list-inline" title="Edit"><a class="text-decoration-none" href="{% url 'expensiveEdit' exp.id %}"><i class="bi bi-pencil-square"></i></li></a></td>
+                    {% if user.userType == '1' %}
+                    <td><li class="list-inline expensiveDeleteId" value="{{exp.id}}" title="Delete"><a class="text-decoration-none"><i class="bi bi-trash"></i></a></li></td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-tools pt-1">
+          <ul class="pagination pagination-sm float-end">
+            {% if expensiveList.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ expensiveList.previous_page_number }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+      
+            {% for page in expensiveList.paginator.page_range %}
+            {% if expensiveList.number == page %}
+            <li class="page-item active"><span class="page-link">{{page}}</span></li>
+            {% else %}
+            <li class="page-item"><a class="page-link" href="?page={{page}}">{{page}}</a></li>
+            {% endif %}
+            {% endfor %}
+            
+            {% if expensiveList.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ expensiveList.next_page_number }}">»</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ expensiveList.paginator.num_pages }}">Last</a></li>
+            {% endif %}
+          </ul>
+      </div>
+      </div>
+</div>
+
+{% endblock %}
+
+{% block customJs %}
+<script>
+  $(document).ready(function(){
+    $('.expensiveDeleteId').click(function(){
+      const expId = $(this).val();
+      if(confirm('آیا غواړی چی دهغه مصارف حذف شی؟')){
+        
+      $.ajax({
+        type: 'POST',
+        url: '{% url "expensiveDelete" %}',
+        data: {expId:expId},
+      })
+      .done(function(response){alert("!!!!حذف شو");location.reload()})
+      .fail(function(response){alert(response)})
+      }
+
+    })
+  })
+</script>
+{% endblock %}
+
+

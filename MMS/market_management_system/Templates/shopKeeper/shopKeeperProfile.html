@@ -1,0 +1,230 @@
+{% extends 'shopKeeper/shoperBase.html' %}
+
+{% block contentTitle %}
+پروفایل 
+{% endblock %}
+{% block content %}
+<style>
+    .content-section {
+        display: none; /* Hide all sections by default */
+    }
+    .active {
+        display: block; /* Show the active section */
+    }
+    .form-control{
+        width: 33vw;
+        margin:5px;
+        overflow: hidden;
+        resize: horizontal;
+        min-height: 2vw;
+    }
+</style>
+
+<div class="container">
+   <div class="row my-5 justify-content-center align-item-center">
+    <div class="col-9 col-lg-6">
+        <div class="card border-primary border-2">
+            <div class="card-header text-center text-primary">
+                <img width="100%" height="40%" src="{{user.img.url}}" alt="">
+            </div>
+            <div class="card-body text-center py-4">
+                <h4 class="card-title text-center float-none">{{user.first_name}} {{user.last_name}}</h4>
+                <h4 class="card-title float-none">{{user.username}}</h4>
+                <p class="lead card-subtitle">{{user.phone}}</p>
+                <p class="display-6 my-4 text-primary fw-bold">{{user.id}}</p>
+                <p class="card-text mx-5 text-muted d-none d-lg-block"> د {{user.shopKeeper.shop.market.name}}   مارکیټ کی در {{user.shopKeeper.shop.shopNumber}} نمبر دوکان چی کرایه {{user.shopKeeper.shop.rent}} افغانی په میاشت کی {{user.shopKeeper.advance}} اډوانس او {{user.shopKeeper.rest}} باقی داریم</p>
+                <button class="btn btn-outline-primary btn-lg mt-3" type="button" id="openOffcanvas">
+                    تغیرات
+                </button>
+            </div>
+        </div>
+       </div>
+   </div>
+
+   
+
+   
+   
+
+
+   <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-target="section1">عمومی معلومات</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="section2">عکس تغیرول</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="section3">پاسورد تغیرول</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="section4">نورمعلومات تغیرول</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Content Sections -->
+    <div class="mt-4">
+    <div id="section1" class="content-section active">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="float-start">د کرایه جدول</h2>
+                <p class="float-end">{{user.shopKeeper.advance}} اډوانس او <strong class="text-danger"> {{ user.shopKeeper.rest }} </strong> بقایه پاتی دی</p>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>دوکاندار نوم</th>
+                            <th>نیټه</th>
+                            <th>کرایه</th>
+                            <th>رسید</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rent in badgetObj %}
+                        <tr>
+                            <td>{{user.first_name}} {{user.last_name}}</td>
+                            <td>{{rent.createdAt}}</td>
+                            <td>{{user.shopKeeper.shop.rent}}</td>
+                            <td>{{rent.price}}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    
+                </table>
+                
+            </div>
+        </div>
+    </div>
+    <div id="section2" class="content-section">
+        <div class="card">
+            <div class="card-header">
+                <h4>عکس تغیرول بخش</h4>
+            </div>
+            <div class="card-body">
+                <form action="{% url 'shopKeeperImg' %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="d-flex flex-column">
+                        <input name="img" class="form-control" type="file">
+                        <button class="btn col-lg-3 btn-outline-primary m-2">تغیرول</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div id="section3" class="content-section">
+        <div class="card">
+            <div class="card-header">
+                <h4>پاسورډ تغیرول بخش</h4>
+            </div>
+            <div class="card-body">
+                <form action="{% url 'shopKeeperChangePassowrd' %}" method="post">
+                    {% csrf_token %}
+                    <div class="d-flex flex-wrap justify-content-between">
+                        <input name="oldPassword" class="form-control" type="text" placeholder="مخکینې پاسورډ ">
+                        <input name="newPassword" class="form-control" type="password" placeholder="نوی باسورډ">
+                        <input name="confirmPassword" class="form-control" type="password" placeholder="تاییدې پاسورډ">
+                    </div>
+                    <div class="col">
+                        <button class="btn col-lg-3  btn-outline-primary m-2">تغیرول</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div id="section4" class="content-section">
+        <div class="card">
+            <div class="card-header">
+                <h4>نورمعلومات تغیرول بخش</h4>
+            </div>
+        
+            <div class="card-body">
+                <form action="{% url 'shopKeeperInfoChange' %}" method="post">
+                    {% csrf_token %}
+                    <div class="d-flex flex-wrap justify-content-between">
+                        <input name="firstName" value="{{user.first_name}}" class="form-control" type="text" placeholder="نوم ">
+                        <input name="lastName" value="{{user.last_name}}" class="form-control" type="text" placeholder="تخلص">
+                        <input name="phone" value="{{user.phone}}" class="form-control" type="text" placeholder="ټلفن شمیره">
+                        <input name="email" value="{{user.email}}" disabled class="form-control" type="text" placeholder="ایمیل ادرس">
+                        <input name="address" value="{{user.address}}" class="form-control" type="text" placeholder="ادرس">
+                        <input name="nId" value="{{user.nId}}" class="form-control" type="text" placeholder="ادرس">
+                        
+                    </div>
+                    <div class="col">
+                        <button class="btn col-lg-3  btn-outline-primary m-2">تغیرول</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+    
+    
+    <script>
+    // Function to show the selected section
+    function showSection(target) {
+        // Hide all sections
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        // Show the target section
+        document.getElementById(target).classList.add('active');
+    }
+    
+    // Add click event listeners to all navbar links
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', function(event) {
+            event.preventDefault(); // Prevent default anchor behavior
+            // Show the corresponding section
+            showSection(link.getAttribute('data-target'));
+            // Optionally, set the active class for the clicked link
+            document.querySelectorAll('.nav-link').forEach(nav => nav.classList.remove('active'));
+            link.classList.add('active');
+        });
+    });
+    </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+   
+
+
+
+
+    
+</div>
+
+
+
+
+
+
+
+{% endblock %}
+
+
+
+

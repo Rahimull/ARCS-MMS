@@ -1,0 +1,96 @@
+{% extends 'common/base.html' %}
+
+{% block contentTitle %}
+لغوه شوې قرادادونو پاڼه
+{% endblock %}
+{% block content %} 
+<div class="row">
+  <div class="card mb-4">
+    <div class="card-header d-flex flex-row p-2" style="direction: rtl;">
+      <div class="col-md-6 d-flex flex-row m-1">
+          <h4>د لغوه شوې قرادادونو لیست</h4>
+      </div>
+      <div class="col-md-6 float-end m-1">
+        
+        <form>
+            <div class="input-group p-1">
+                <input type="text" name="q" class="form-control search" placeholder="Search...">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+        </form>
+      </div>
+    </div>
+      <!-- /.card-header -->
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width: 10px">#</th>
+            <th>عکس</th>
+            <th> مکمل نوم</th>
+            <th>د قرارداد نیټه</th>
+            <th>د قرارداد لغوه کیدو نیټه</th>
+            <th>د تذکرې شمیره</th>
+            <th colspan="3">د دوکان معلومات</th>
+            <th> کرایه</th>
+            <th> اډوانس</th>
+            <th> مجموعه بقایه</th>
+            <th> حساب تصفیه کول</th>
+          </tr>
+        </thead>
+        <tbody>
+            {% for sosl in shopOutList %}
+            <tr class="align-middle">
+                <td>{{ sosl.id }}</td>
+                <td>
+                  {% if sosl.shopSelection.shoperId.admin.img %}
+                  <img class="ruonded-circle" src="{{ sosl.shopSelection.shoperId.admin.img.url}}" width="50px" height="50px" alt="">
+                  {% else %}
+                  <img class="ruonded-circle" src="" width="50px" height="50px" alt="No Image">
+                  {% endif %}
+                </td>
+                <td >{{ sosl.shopSelection.shoperId.admin.first_name }} &nbsp; {{ sosl.shopSelection.shoperId.admin.last_name }}</td>
+                <td> {{ sosl.shopSelection.createdAt  }}</td>
+                <td>{{ sosl.createdAt }}</td>
+                <td>{{ sosl.shopSelection.shoperId.admin.nId }}</td>
+                <td colspan="3">{{ sosl.shopSelection.shopId.market.name }}, &nbsp; منزل نمبر : &nbsp; {{ sosl.shopSelection.shopId.floorNumber }}, &nbsp; د دوکان نمبر  : &nbsp; {{ sosl.shopSelection.shopId.shopNumber }}</td>
+                <td>{{ sosl.shopSelection.shopRent }}</td>
+                <td> {{ sosl.shopSelection.advanceMony }}</td>
+                <td> {{ sosl.shopSelection.shopRest }}</td>
+                <td><li class="list-inline" title="حسا پاک کول"><a class="text-decoration-none btn btn-sm btn-danger" href="{% url 'balance_rest_advance' sosl.id%}">حساب تصفیه</a></li></td>
+                
+            </tr>
+            {% endfor %}
+        </tbody>
+      </table>
+    </div>
+      <!-- /.card-body -->
+      <div class="card-tools pt-1">
+        <ul class="pagination pagination-sm float-end">
+          {% if sslList.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+          <li class="page-item">
+              <a class="page-link" href="?page={{ marketList.previous_page_number }}" aria-label="Previous">
+                  <span aria-hidden="true">&laquo;</span>
+              </a>
+          </li>
+          {% endif %}
+    
+          {% for page in marketList.paginator.page_range %}
+          {% if marketList.number == page %}
+          <li class="page-item active"><span class="page-link">{{page}}</span></li>
+          {% else %}
+          <li class="page-item"><a class="page-link" href="?page={{page}}">{{page}}</a></li>
+          {% endif %}
+          {% endfor %}
+          
+          {% if marketList.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ marketList.next_page_number }}">»</a></li>
+          <li class="page-item"><a class="page-link" href="?page={{ marketList.paginator.num_pages }}">Last</a></li>
+          {% endif %}
+        </ul>
+    </div>
+    </div>
+</div>
+
+{% endblock %}

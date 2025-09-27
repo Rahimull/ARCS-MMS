@@ -1,0 +1,61 @@
+{% extends 'common/base.html' %}
+
+{% block contentTitle %}
+د کارن لیست 
+{% endblock %}
+{% block content %}
+
+
+<div class="row">
+    <div class="card mb-4">
+        <div class="card-header">
+          <h3 class="card-title">کارن جدول <Table></Table></h3>
+          <div class="card-tools">
+            <ul class="pagination pagination-sm float-end">
+              <li class="page-item"><a class="page-link" href="#">«</a></li>
+              <li class="page-item"><a class="page-link" href="#">1</a></li>
+              <li class="page-item"><a class="page-link" href="#">2</a></li>
+              <li class="page-item"><a class="page-link" href="#">3</a></li>
+              <li class="page-item"><a class="page-link" href="#">»</a></li>
+            </ul>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body p-0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width: 10px">#</th>
+                <th>نوم</th>
+                <th>تخلص</th>
+                <th>کارن</th>
+                <th>ایمیل</th>
+                <th>ټلیفن شمیره</th>
+                <th>د کارن نوع </th>
+                <th>اضافه کیدو نیټه</th>
+                <th></th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+                {% for user in managerObjList %}
+                <tr class="align-middle">
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.first_name }}</td>
+                    <td>{{ user.last_name }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.phone }}</td>
+                    <td>{% if user.userType == '1' %} آډمین {% elif user.userType == '2' %} مدیر {% endif %}</td>
+                    <td> {{ user.date_joined }}</td>
+                    <td><a href="{% url 'managerEdit' user.id %}">Edit</a></td>
+                    <td><a href="">Delete</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <!-- /.card-body -->
+      </div>
+  </div>
+  {% endblock %}

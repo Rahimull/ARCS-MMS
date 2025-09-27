@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Badget Management</title>
+</head>
+<body>
+    <h1>Badget Management</h1>
+
+    <!-- Form for adding Badgets -->
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}  <!-- This will render the form fields -->
+        <button type="submit">Add Badget</button>
+    </form>
+
+    <!-- List of Badgets -->
+    <h2>Existing Badgets</h2>
+    <ul>
+        {% for badget in badgetList %}
+            <li>{{ badget.name }}</li>  <!-- Replace 'name' with the appropriate field -->
+        {% empty %}
+            <li>No Badgets available.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

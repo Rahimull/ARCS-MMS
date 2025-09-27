@@ -1,0 +1,188 @@
+{% load static %}
+<!--  bg-body-secondary -->
+<aside class="app-sidebar shadow" data-bs-theme="dark" dir="rtl" style="background-color: #14453b;">
+    <!--begin::Sidebar Brand-->
+    <div class="sidebar-brand">
+      <!--begin::Brand Link-->
+      <a href="{% url 'home' %}" class="brand-link">
+        <!--begin::Brand Image-->
+        <img src="{% static 'dist/assets/img/AdminLTELogo.png' %}" alt="User Logo" class="brand-image opacity-75 shadow br-5" />
+        <!--end::Brand Image-->
+        <!--begin::Brand Text-->
+        <span class="brand-text fw-light">{{user.username}}</span>
+        <!--end::Brand Text-->
+      </a>
+      <!--end::Brand Link-->
+    </div>
+    <!--end::Sidebar Brand-->
+    <!--begin::Sidebar Wrapper-->
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <!--begin::Sidebar Menu-->
+        <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu" data-accordion="false">
+          {% url 'home' as home %}
+          <li class="nav-item">
+            <a href="{% url 'home' %}" class="nav-link {% if request.path == home %} active {% endif %}">
+                <h4><i class="nav-icon bi bi-speedometer"></i></h4>
+              <p>
+                داشبورد
+              </p>
+            </a>
+
+          {% url 'shopKeeperAdd' as shopKeeperAdd %}
+          {% url 'shopKeeperList' as shopKeeperList %}
+          {% url 'shopKeeperEdit' as shopKeeperEdit %}
+          {% url 'shoperRentList' as shoperRentList %}
+          {% url 'shperActiveDeactive' as shperActiveDeactive %}
+          <li class="nav-item menu-close {% if request.path == shopKeeperAdd or request.path == shperActiveDeactive or request.path == shoperRentList or request.path == shopKeeperList or request.path == shopKeeperEdit %} menu-open {% endif %}">
+            <a href="#" class="nav-link">
+              <h4><i class="nav-icon bi bi-person"></i></h4>
+              <p>
+                <i class="nav-arrow bi bi-chevron-right"></i>
+                دوکاندار
+              </p>
+              
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="{% url 'shopKeeperAdd' %}" class="nav-link {% if request.path == shopKeeperAdd or request.path == shopKeeperEdit %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p> د دوکاندار ثبتول </p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{% url 'shopKeeperList' %}" class="nav-link {% if request.path == shopKeeperList %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p> د دوکاندارانو کارت </p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{% url 'shoperRentList' %}" class="nav-link {% if request.path == shoperRentList %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p> د دوکاندارانو کرایه لیست </p>
+                  <span class="btn btn-sm btn-danger">problom</span>
+                </a>
+              </li>
+              
+            </ul>
+          </li>
+          {% url 'shopManage' as shopManage %}
+          {% url 'shopEdit' as shopEdit %}
+          {% url 'marketManage' as marketManage %}
+          {% url 'marketEdit' as marketEdit %}
+          <li class="nav-item menu-close {% if request.path == shopManage or request.path == shopEdit or request.path == marketManage or request.path == marketEdit %} menu-open {% endif %}">
+            <a href="#" class="nav-link">
+              <h4><i class="nav-icon bi bi-person"></i></h4>
+              <p>
+                <i class="nav-arrow bi bi-chevron-right"></i>
+                دوکان
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="{% url 'marketManage' %}" class="nav-link {% if request.path == marketManage or request.path == marketEdit %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p>مارکیټ</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{% url 'shopManage' %}" class="nav-link {% if request.path == shopManage or request.path == shopEdit %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p>دوکان </p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          {% url 'shopSelection' as shopSelection %}
+          {% url 'shopSelectionList' as shopSelectionList %}
+          {% url 'shopOutSelectionList' as shopOutSelectionList %}
+          <li class="nav-item menu-close {% if request.path == shopSelectionList or request.path == shopSelectionEdit or request.path == shopSelection or request.path == shopOutSelectionList %} menu-open {% endif %}">
+            <a href="#" class="nav-link">
+              <h4><i class="nav-icon bi bi-person"></i></h4>
+              <p>
+                <i class="nav-arrow bi bi-chevron-right"></i>
+                  قرارداد کول 
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="{% url 'shopSelection' %}" class="nav-link {% if request.path == shopSelection or request.path == shopSelectionEdit %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p>د قرارداد کولو پاڼه </p>
+                </a>
+              </li>
+              
+              <li class="nav-item">
+                <a href="{% url 'shopSelectionList' %}" class="nav-link {% if request.path == shopSelectionList %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p>ټول قراردادونو لیست</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{% url 'contract_active' %}" class="nav-link {% if request.path == contract_active %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p>فعال قراردادونه</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{% url 'shopOutSelectionList' %}" class="nav-link {% if request.path == shopOutSelectionList %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p>لغوه شوې قراردادونو لیست</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          {% url 'badgetManage' as badgetManage %}
+          <li class="nav-item">
+            <a href="{% url 'badgetManage' %}" class="nav-link {% if request.path == badgetManage %} active {% endif %}">
+              <h4><i class="bi bi-building"></i></h4>
+              <p>درامد څانګه</p>
+            </a>
+          </li>
+          {% url 'expensiveManage' as expensiveManage %}
+          <li class="nav-item">
+            <a href="{% url 'expensiveManage' %}" class="nav-link {% if request.path == expensiveManage %} active {% endif %}">
+              <h4><i class="bi bi-geo-alt"></i></h4>
+              <p>مصارف</p>
+            </a>
+          </li>
+
+          {% url 'shopKeeperLeaveReportManage' as shopKeeperLeaveReportManage %}
+          <li class="nav-item">
+            <a href="{% url 'shopKeeperLeaveReportManage' %}" class="nav-link {% if request.path == shopKeeperLeaveReportManage %} active {% endif %}">
+              <h4><i class="bi bi-buildings"></i></h4>
+              <p>راپور</p>
+            </a>
+          </li>
+          {% if user.userType == '1' %}
+          {% url 'managerAdd' as managerAdd %}
+          {% url 'managerList' as managerList %}
+          {% url 'managerEdit' as managerEdit %}
+          <li class="nav-item menu-close {% if request.path == managerAdd or request.path == managerList or request.path == managerEdit %} menu-open {% endif %}">
+            <a href="#" class="nav-link">
+              <h4><i class="nav-icon bi bi-person"></i></h4>
+              <p>
+                <i class="nav-arrow bi bi-chevron-right"></i>
+                کارن
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="{% url 'managerAdd' %}" class="nav-link {% if request.path == managerAdd or request.path == managerEdit %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p> د مدیر اضافه کول</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{% url 'managerList' %}" class="nav-link {% if request.path == managerList %} active {% endif %}">
+                  <h4><i class="bi bi-person-add"></i></h4>
+                  <p> د مدیر مدیریت کول</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+</aside>
